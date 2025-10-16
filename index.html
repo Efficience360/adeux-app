@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>À DEUX — Connectés par l’amour</title>
+<link rel="icon" href="assets/logo.png" type="image/png" />
+<meta name="theme-color" content="#E2777A" />
+
+<style>
+:root {
+  --bg:#FFF7F6; --accent:#E2777A; --accent-light:#F8D9CF; --text:#332;
+  --shadow:0 6px 20px rgba(226,119,122,.15); --radius:16px;
+}
+body.dark {--bg:#1f1a19; --text:#f2e9e7;}
+body {
+  font-family:"Inter",sans-serif; background:var(--bg); color:var(--text);
+  margin:0; transition:background .4s,color .4s;
+}
+header,nav {background:#fff9f8;}
+header {display:flex;align-items:center;justify-content:center;padding:14px;border-bottom:1px solid #f3e3e2;}
+header img {width:36px;height:36px;border-radius:10px;margin-right:10px;}
+header h1 {color:var(--accent);}
+main {padding:16px;max-width:860px;margin:0 auto;}
+section {display:none;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:16px;}
+section.active {display:block;}
+.quiz-btn {background:var(--accent);color:#fff;border:none;border-radius:10px;padding:10px 16px;width:100%;margin-top:10px;}
+nav {
+  position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;
+  border-top:1px solid #f3e3e2;padding:8px 0;z-index:10;
+}
+nav button {background:none;border:none;font-size:26px;color:#aaa;border-radius:50%;padding:8px;}
+nav button.active {color:#fff;background:var(--accent);transform:scale(1.1);}
+footer {text-align:center;font-size:12px;color:#777;padding:30px 0 80px;}
+
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;}
+.day{background:#fff;border-radius:10px;text-align:center;padding:8px 0;font-size:20px;cursor:pointer;box-shadow:var(--shadow);}
+.emoji-picker{position:absolute;background:#fff9f8;border:1px solid #eee;border-radius:10px;padding:6px;box-shadow:var(--shadow);display:none;z-index:100;}
+.emoji-picker span{cursor:pointer;font-size:22px;margin:4px;transition:.2s;}
+.emoji-picker span:hover{transform:scale(1.3);}
+.item{background:#fff9f8;padding:10px;margin:6px 0;border-radius:8px;box-shadow:var(--shadow);}
+.souvenir-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px;}
+.souvenir-card{position:relative;}
+.souvenir-card img{width:100%;border-radius:10px;}
+.delete-btn{position:absolute;top:4px;right:4px;border:none;background:rgba(0,0,0,.5);color:#fff;border-radius:50%;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<!-- 🌅 Splash -->
+<div id="splash" style="position:fixed;inset:0;background:#F8D9CF;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;">
+  <img src="assets/logo.png" style="width:90px;border-radius:20px;margin-bottom:10px;">
+  <h1 style="color:#E2777A;">À DEUX</h1>
+  <p style="color:#333;">Connectés par l’amour 💞</p>
+</div>
+
+<header><img src="assets/logo.png"><h1>À DEUX</h1></header>
+<main>
+<section id="home" class="active">
+  <h2>❤️ Bienvenue à vous deux</h2>
+  <p>Entrez vos prénoms :</p>
+  <input id="partner1" placeholder="Partenaire 1" style="padding:10px;width:48%;border-radius:10px;border:1px solid #ddd;">
+  <input id="partner2" placeholder="Partenaire 2" style="padding:10px;width:48%;border-radius:10px;border:1px solid #ddd;float:right;">
+  <button class="quiz-btn" id="saveNames">💞 Enregistrer</button>
+  <p id="welcomeMessage" style="text-align:center;font-weight:bold;color:#E2777A;margin-top:10px;"></p>
+</section>
+
+<!-- 💬 QUIZ -->
+<section id="quiz">
+  <h2>💬 Quiz « Nous »</h2>
+  <div class="quiz-category">
+    <button id="cat1">❤️ Romantique</button>
+    <button id="cat2">😂 Fun</button>
+    <button id="cat3">🌅 Vision</button>
+  </div>
+  <div class="quiz-card" id="quizCard"><h3>Choisissez une catégorie 💞</h3></div>
+  <button class="quiz-btn" id="nextBtn" style="display:none;">Suivant ➜</button>
+</section>
+<!-- 🎲 DATES -->
+<section id="dates">
+  <h2>🎲 Idées de Dates</h2>
+  <button class="quiz-btn" id="randomDate">💡 Tirer une idée</button>
+  <div id="datesList"></div>
+</section>
+
+<!-- 🎯 JEUX -->
+<section id="games">
+  <h2>🎯 Jeux Osmose</h2>
+  <button class="quiz-btn" id="randomGame">🎲 Tirer un jeu</button>
+  <div id="gamesList"></div>
+</section>
+
+<!-- 💞 TRACKER INTIMITÉ -->
+<section id="intim">
+  <h2>💞 Tracker d’intimité</h2>
+  <div id="calendar" class="calendar"></div>
+  <div style="text-align:center;margin-top:10px;">
+    <strong>Moments renseignés :</strong> <span id="count">0</span>/31
+  </div>
+  <button id="exportTracker" class="quiz-btn">📤 Exporter</button>
+</section>
+
+<!-- 📸 SOUVENIRS -->
+<section id="souvenirs">
+  <h2>📸 Souvenirs</h2>
+  <input type="file" id="photoInput" accept="image/*">
+  <input type="text" id="souvenirText" placeholder="Titre ou note...">
+  <button id="addSouvenir" class="quiz-btn">Ajouter 💕</button>
+  <div id="souvenirGrid" class="souvenir-grid"></div>
+  <button id="exportSouvenirs" class="quiz-btn">📤 Exporter</button>
+</section>
+
+</main>
+
+<!-- 💖 PIED DE PAGE -->
+<footer>Créé avec amour 💞 par SCL Studio</footer>
+
+<!-- 🧭 NAVIGATION -->
+<nav>
+  <button class="active" data-target="home">🏠</button>
+  <button data-target="quiz">💬</button>
+  <button data-target="dates">🎲</button>
+  <button data-target="games">🎯</button>
+  <button data-target="intim">💞</button>
+  <button data-target="souvenirs">📸</button>
+</nav>
+
+<!-- ⚙️ SCRIPT PRINCIPAL -->
+<script>
+// 🌅 Splash screen
+setTimeout(()=>document.getElementById('splash').style.display='none',1800);
+
+// 🧭 Navigation
+document.querySelectorAll('nav button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===btn.dataset.target));
+  });
+});
+
+// 💞 Noms
+document.getElementById('saveNames').onclick=()=>{
+  const n1=document.getElementById('partner1').value,n2=document.getElementById('partner2').value;
+  localStorage.setItem('p1',n1);localStorage.setItem('p2',n2);
+  document.getElementById('welcomeMessage').textContent=`Bienvenue ${n1} & ${n2} 💞`;
+};
+
+// 💬 Quiz
+const quizData={
+  romantique:[
+    "Quelle chanson représente notre histoire ?","Quel est ton souvenir préféré de nous deux ?","Quelle odeur te rappelle notre amour ?","Quand te sens-tu le plus aimé·e ?","Quelle petite attention te touche le plus ?",
+"Quelle est la première chose que tu as remarquée chez moi ?","Quel moment veux-tu revivre ?","Quelle est notre photo préférée ?","Quel mot décrit le mieux notre couple ?","Quel est ton rêve romantique ultime ?",
+"Quel geste d’affection te manque parfois ?","Quel plat symbolise notre relation ?","Quelle destination te fait penser à nous ?","Quel compliment te fait le plus plaisir ?","Quelle est la plus belle chose qu’on ait surmontée ?",
+"Quel parfum t’évoque notre relation ?","Quel est ton endroit préféré pour un baiser ?","Quel mot doux veux-tu qu’on se dise plus souvent ?","Si notre amour était une saison ?","Si je t’offrais une journée parfaite, que ferions-nous ?",
+"Quelle musique te rappelle nos débuts ?","Quel souvenir te fait toujours sourire ?","Quel moment t’a le plus ému avec moi ?","Si notre amour était un film, quel serait le titre ?","Quelle couleur symbolise notre amour ?",
+"Quel moment te rend le plus fier·e de nous ?","Quel animal représenterait notre couple ?","Quelle est ta manière favorite de recevoir de l’amour ?","Si tu pouvais revivre un premier moment ensemble ?","Quel message aimerais-tu que je lise demain matin ?",
+"Quelle phrase te fait fondre ?","Quelle est ta plus grande preuve d’amour donnée ?","Quel moment romantique improvisé t’a marqué ?","Quelle est ta définition du vrai amour ?","Si tu pouvais arrêter le temps, ce serait quand ?",
+"Quelle qualité chez moi t’inspire le plus ?","Qu’est-ce que tu trouves irrésistible chez moi ?","Quel rituel de couple veux-tu instaurer ?","Quel film te fait penser à nous ?","Quelle surprise t’a le plus touché·e ?",
+"Que veux-tu qu’on fasse plus souvent ?","Quel mot définirait ton humeur quand tu penses à nous ?","Quel rêve aimerais-tu partager avec moi ?","Quelle chanson devrions-nous chanter ensemble ?","Quelle est la chose la plus tendre que j’aie dite ?",
+"Si tu pouvais m’écrire une lettre d’amour, que contiendrait-elle ?","Quelle est ta définition du romantisme ?","Quel moment ordinaire est devenu magique grâce à moi ?","Si notre amour était une odeur, laquelle ?","Quel endroit symbolise notre complicité ?"
+  ],
+  fun:[
+   "Quelle chanson représente notre histoire ?","Quel est ton souvenir préféré de nous deux ?","Quelle odeur te rappelle notre amour ?","Quand te sens-tu le plus aimé·e ?","Quelle petite attention te touche le plus ?",
+"Quelle est la première chose que tu as remarquée chez moi ?","Quel moment veux-tu revivre ?","Quelle est notre photo préférée ?","Quel mot décrit le mieux notre couple ?","Quel est ton rêve romantique ultime ?",
+"Quel geste d’affection te manque parfois ?","Quel plat symbolise notre relation ?","Quelle destination te fait penser à nous ?","Quel compliment te fait le plus plaisir ?","Quelle est la plus belle chose qu’on ait surmontée ?",
+"Quel parfum t’évoque notre relation ?","Quel est ton endroit préféré pour un baiser ?","Quel mot doux veux-tu qu’on se dise plus souvent ?","Si notre amour était une saison ?","Si je t’offrais une journée parfaite, que ferions-nous ?",
+"Quelle musique te rappelle nos débuts ?","Quel souvenir te fait toujours sourire ?","Quel moment t’a le plus ému avec moi ?","Si notre amour était un film, quel serait le titre ?","Quelle couleur symbolise notre amour ?",
+"Quel moment te rend le plus fier·e de nous ?","Quel animal représenterait notre couple ?","Quelle est ta manière favorite de recevoir de l’amour ?","Si tu pouvais revivre un premier moment ensemble ?","Quel message aimerais-tu que je lise demain matin ?",
+"Quelle phrase te fait fondre ?","Quelle est ta plus grande preuve d’amour donnée ?","Quel moment romantique improvisé t’a marqué ?","Quelle est ta définition du vrai amour ?","Si tu pouvais arrêter le temps, ce serait quand ?",
+"Quelle qualité chez moi t’inspire le plus ?","Qu’est-ce que tu trouves irrésistible chez moi ?","Quel rituel de couple veux-tu instaurer ?","Quel film te fait penser à nous ?","Quelle surprise t’a le plus touché·e ?",
+"Que veux-tu qu’on fasse plus souvent ?","Quel mot définirait ton humeur quand tu penses à nous ?","Quel rêve aimerais-tu partager avec moi ?","Quelle chanson devrions-nous chanter ensemble ?","Quelle est la chose la plus tendre que j’aie dite ?",
+"Si tu pouvais m’écrire une lettre d’amour, que contiendrait-elle ?","Quelle est ta définition du romantisme ?","Quel moment ordinaire est devenu magique grâce à moi ?","Si notre amour était une odeur, laquelle ?","Quel endroit symbolise notre complicité ?"
+  ],
+  vision:[
+   "Où te vois-tu dans 5 ans ?","Quelle tradition veux-tu créer ensemble ?","Quelle valeur te semble essentielle dans notre couple ?","Quel rêve d’enfant veux-tu réaliser ?","Quelle serait ta vie idéale à deux ?",
+"Que signifie réussir sa vie de couple pour toi ?","Quelle habitude veux-tu changer pour grandir ensemble ?","Si on ouvrait une entreprise à deux ?","Quelle cause aimerais-tu qu’on soutienne ?","Qu’aimerais-tu apprendre ensemble cette année ?",
+"Quelle est ta plus grande ambition personnelle ?","Comment vois-tu notre relation évoluer ?","Que veux-tu transmettre à travers notre couple ?","Quelle habitude te rend fier·e de nous ?","Quelle est ta vision du couple épanoui ?",
+"Quelle décision récente t’a rendu heureux·se ?","Quelle aventure veux-tu qu’on vive ensemble ?","Quelle phrase te motive à avancer ?","Si tu pouvais décrire notre futur en trois mots ?","Quelle est ta mission de vie à deux ?",
+"Comment aimerais-tu célébrer nos 10 ans ?","Qu’aimerais-tu qu’on ait accompli dans 3 ans ?","Quel lieu représente ton futur idéal ?","Quelle peur veux-tu surmonter avec moi ?","Quelle compétence veux-tu apprendre à deux ?",
+"Comment gères-tu les périodes de doute ?","Quel rituel veux-tu instaurer chaque mois ?","Quelle est ta vision du couple heureux ?","Que signifie la liberté à deux selon toi ?","Quelle aventure folle veux-tu tenter ?",
+"Quelle qualité veux-tu développer pour notre futur ?","Comment garder la flamme dans 10 ans ?","Quelle est ta plus grande fierté de nous ?","Que veux-tu apprendre de moi ?","Quel projet commun t’excite le plus ?",
+"Si on devait écrire un livre ensemble ?","Quelle valeur veux-tu transmettre à nos enfants ?","Quel héritage veux-tu qu’on laisse ?","Quelle peur as-tu déjà dépassée grâce à nous ?","Quelle vision du bonheur te parle le plus ?",
+"Quelle phrase aimerais-tu qu’on se répète souvent ?","Quel objectif veux-tu atteindre cette année ?","Comment vois-tu la vieillesse à deux ?","Quelle aventure spirituelle aimerais-tu vivre ?","Quel rêve veux-tu réaliser ensemble avant 5 ans ?",
+"Quel apprentissage de notre couple t’a marqué ?","Si notre futur était une couleur ?","Que veux-tu créer de durable ensemble ?","Comment veux-tu célébrer nos réussites ?","Quelle est ta promesse à long terme pour notre couple ?"
+  ]
+};
+
+let current=[],idx=0;
+const card=document.getElementById("quizCard"),next=document.getElementById("nextBtn");
+function startQuiz(cat){current=[...quizData[cat]].sort(()=>Math.random()-.5);idx=0;next.style.display='block';showQ();}
+function showQ(){card.innerHTML="<h3>"+current[idx]+"</h3>";}
+next.onclick=()=>{if(++idx<current.length)showQ();else{card.innerHTML="<h3>💖 Fin du quiz</h3>";next.style.display='none';}}
+document.getElementById("cat1").onclick=()=>startQuiz("romantique");
+document.getElementById("cat2").onclick=()=>startQuiz("fun");
+document.getElementById("cat3").onclick=()=>startQuiz("vision");
+
+// 🎲 Idées de dates
+const dates=[
+ "🌅 Regarder le lever du soleil ensemble","🎬 Soirée cinéma à thème","🧺 Pique-nique dans un parc","🎨 Atelier peinture à deux","🍳 Cuisiner un plat inédit","🚗 Road trip spontané",
+"💌 Écrire une lettre d’amour","🪩 Danser dans le salon","🧘 Séance de yoga duo","🎧 Créer une playlist « Notre histoire »",
+"📷 Faire une séance photo","🏞️ Randonner main dans la main","💃 Apprendre une danse","🛁 Soirée spa maison",
+"📖 Lire un passage d’un livre","🎮 Soirée jeux vidéo coopérative","💋 Dîner aux chandelles maison","🎤 Soirée karaoké intime",
+"🏕️ Camper dans le salon","🕯️ Massage réciproque","🌧️ Regarder la pluie sous un plaid","🎁 Cadeau symbolique fait maison",
+"📺 Regarder vos vieilles vidéos","🌌 Observer les étoiles","🐾 Découvrir un lieu inconnu","🍷 Dégustation à l’aveugle",
+"🪶 Écrire un poème l’un pour l’autre","🏖️ Journée “vacances à la maison”","💃 Soirée latino","🎯 Défi cuisine surprise",
+"📚 Créer un vision board de couple","🛍️ Se choisir une tenue","🌻 Jardiner ensemble","🎨 Peindre vos initiales",
+"🚴 Balade au coucher du soleil","💞 Refaire votre premier rendez-vous","💌 Créer une boîte à souvenirs",
+"🌙 Film sous les étoiles","🥂 Pique-nique chic au sol","🍕 Soirée pizza maison","🪞 Se faire un compliment toutes les 5 min",
+"🎢 Parc d’attraction","🧩 Puzzle souvenir","🎯 Jeu de questions sur le couple",
+"💡 Liste de rêves à deux","🎨 Peindre à quatre mains","🌈 Journée sans écran","🎶 Impro musicale à deux",
+"🌿 Balade en forêt","💌 Cartes d’amour à piocher","🎬 Mini interview de votre histoire","🎲 Soirée jeux de société",
+"🌄 Coucher de soleil silencieux","🎁 Créer un « bon pour » surprise","💃 Danse libre sans musique",
+"🛍️ Shopping surprise","🪶 Écrire des lettres pour dans 5 ans","🌹 Se dire 5 choses admirées chez l’autre",
+"📸 Refaire une photo ancienne","🌌 Nuit à la belle étoile","🎂 Cuisiner un dessert préféré"
+];
+document.getElementById("datesList").innerHTML=dates.map(x=>`<div class='item'>${x}</div>`).join("");
+document.getElementById("randomDate").onclick=()=>alert(dates[Math.floor(Math.random()*dates.length)]);
+
+// 🎯 Jeux Osmose
+const jeux=[
+  "👀 Jeu du regard : se regarder 2 min sans parler","💌 Compliments croisés","🎶 Devine la chanson","💋 3 baisers inventés","🎭 Imitation mutuelle",
+"🎯 Vérité ou câlin","🧩 5 souvenirs partagés","🕵️ Secret révélé","🎲 Câlin-minute","🌙 Histoire à deux improvisée",
+"🎤 Karaoké duo","🪶 Massage mystère","💞 Mots doux à liste","🕯️ Devine ce que je fais toucher","🎭 Mime émotion",
+"🍓 Dégustation surprise","📸 Reproduire une photo","🧘 Respiration synchronisée","🎲 Compliment minute","🪩 Refaire votre premier baiser",
+"💬 Question sincère","🎯 Dé aux défis","🎭 Imitation de film d’amour","📱 Message d’amour lu à voix haute","🧠 Devinette personnalisée",
+"💋 Cache-baiser","🎬 Impro cinéma","🎲 Pile ou face souvenir","🪶 Devine l’objet","🎯 Jeu du sourire",
+"🎭 Jeu du miroir","🕯️ Confidence inédite","🎶 Souvenir musical","🧃 Goûteur mystère","🪩 Slow sans musique",
+"🎯 Défi câlin","🎭 Mime surprise","💞 Mains enlacées 3 minutes","🎲 Jeu du hasard amoureux","🎯 Jeu du compliment secret",
+"🎬 Casting : qui jouerait ton rôle ?","🧠 Souvenir erroné","🎯 Phrase à compléter : “Je t’aime quand…”","🎭 Rôle inversé","💋 Bisou interdit 😄",
+"🕯️ Jeu des sens","🎶 Jeu du DJ","🪞 Jeu du miroir amoureux","🎯 Jeu du mot secret","🎬 Réalisez une mini-scène",
+"🌸 Jeu des 5 sens","🧩 Puzzle humain","🎯 Compliment minute","🎲 Défi amoureux","🕊️ Gratitude à deux",
+"💞 Tirer une émotion","🎭 Imitation amoureuse","🎲 Dessert surprise","🎬 Rejouer un souvenir","🎯 Portrait chinois",
+"💌 Lettre à finir : “Je t’aime parce que…”","🎶 Silence complice","🎭 Parcours guidé yeux bandés","🎯 Si j’étais toi…","🧩 Décrire sans toucher",
+"💞 Mot interdit","🎲 Défi minute","🎬 Souvenir inversé","🎭 Rôle secret","🧃 Dégustation mixte",
+"💋 Compliments chuchotés","🎯 Défi spontané","🎲 Minute câlin","💞 Vérité fun","🎬 Réalisateur inverse",
+"🎭 Émotion express","🧠 Souvenirs rapides","🎶 Slow aléatoire","💌 Mots interdits","🎯 Défi créatif",
+"🎭 Rire contagieux","🎲 Portrait drôle","💞 Dis-moi sans le dire","🎬 Compliment miroir","🕯️ Moment parfait",
+"💌 Message secret","🎯 Défi improvisé","🌙 Silence complice","💋 Bisou surprise","🎲 Souvenir préféré"
+];
+document.getElementById("gamesList").innerHTML=jeux.map(x=>`<div class='item'>${x}</div>`).join("");
+document.getElementById("randomGame").onclick=()=>alert(jeux[Math.floor(Math.random()*jeux.length)]);
+// 💞 Tracker d’intimité
+const cal=document.getElementById("calendar");
+let tracker=JSON.parse(localStorage.getItem("intimTracker")||"{}");
+
+for(let d=1;d<=31;d++){
+  const el=document.createElement("div");
+  el.className="day";
+  el.textContent=tracker[d]||"•";
+  el.dataset.day=d;
+  el.onclick=(e)=>showEmojiPicker(e.target);
+  cal.appendChild(el);
+}
+updateCount();
+
+const picker=document.createElement("div");
+picker.className="emoji-picker";
+picker.innerHTML=`<span>😊</span><span>😍</span><span>🔥</span><span>💤</span><span>💋</span><span>❌</span>`;
+document.body.appendChild(picker);
+
+function showEmojiPicker(dayEl){
+  const rect=dayEl.getBoundingClientRect();
+  picker.style.left=rect.left+"px";
+  picker.style.top=(rect.top-60)+"px";
+  picker.style.display="block";
+  picker.currentDay=dayEl.dataset.day;
+}
+picker.querySelectorAll("span").forEach(s=>{
+  s.onclick=()=>{
+    const emoji=s.textContent==="❌"?"•":s.textContent;
+    const day=picker.currentDay;
+    tracker[day]=emoji;
+    localStorage.setItem("intimTracker",JSON.stringify(tracker));
+    document.querySelector(`[data-day="${day}"]`).textContent=emoji;
+    picker.style.display="none";
+    updateCount();
+  };
+});
+function updateCount(){
+  const filled=Object.values(tracker).filter(e=>e&&e!=="•").length;
+  document.getElementById("count").textContent=filled;
+}
+document.getElementById("exportTracker").onclick=()=>{
+  const lines=Object.entries(tracker).map(([d,e])=>`${d},${e}`).join("\\n");
+  const blob=new Blob([lines],{type:"text/csv"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="tracker-intimite.csv";
+  a.click();
+};
+
+// 📸 Souvenirs
+let souvenirs=JSON.parse(localStorage.getItem("souvenirs")||"[]");
+const grid=document.getElementById("souvenirGrid");
+function renderSouvenirs(){
+  grid.innerHTML=souvenirs.map((s,i)=>`
+    <div class='souvenir-card'>
+      <button class='delete-btn' onclick='del(${i})'>×</button>
+      <img src='${s.photo}'>
+      <p>${s.text}</p>
+    </div>`).join("");
+}
+renderSouvenirs();
+
+document.getElementById("addSouvenir").onclick=()=>{
+  const f=photoInput.files[0];
+  if(!f)return alert("Choisis une photo !");
+  const r=new FileReader();
+  r.onload=e=>{
+    souvenirs.push({photo:e.target.result,text:souvenirText.value});
+    localStorage.setItem("souvenirs",JSON.stringify(souvenirs));
+    renderSouvenirs();
+    souvenirText.value="";
+    photoInput.value="";
+  };
+  r.readAsDataURL(f);
+};
+function del(i){
+  souvenirs.splice(i,1);
+  localStorage.setItem("souvenirs",JSON.stringify(souvenirs));
+  renderSouvenirs();
+}
+document.getElementById("exportSouvenirs").onclick=()=>{
+  const data=souvenirs.map(s=>s.text).join("\\n");
+  const blob=new Blob([data],{type:"text/csv"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="souvenirs.csv";
+  a.click();
+};
+
+// 🌗 Mode sombre auto
+if((new Date()).getHours()>20 || (new Date()).getHours()<7){
+  document.body.classList.add('dark');
+}
+
+// ⚙️ PWA
+const manifest = {
+  "name": "À DEUX",
+  "short_name": "ADeux",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFF7F6",
+  "theme_color": "#E2777A",
+  "icons": [{
+    "src": "assets/logo.png",
+    "sizes": "192x192",
+    "type": "image/png"
+  }]
+};
+const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+const manifestURL = URL.createObjectURL(blob);
+const link = document.createElement('link');
+link.rel = 'manifest';
+link.href = manifestURL;
+document.head.appendChild(link);
+
+if ('serviceWorker' in navigator) {
+  const swBlob = new Blob([`
+    self.addEventListener('install', e => e.waitUntil(caches.open('adeux').then(c => c.addAll(['./']))));
+    self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+  `], {type: 'text/javascript'});
+  const swURL = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swURL);
+}
+</script>
+</body>
+</html>
+
